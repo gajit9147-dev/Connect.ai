@@ -8,6 +8,8 @@ Usage:
   python fill_form.py <form-link>
 """
 import json, os, sys
+from dotenv import load_dotenv
+load_dotenv()
 from playwright.sync_api import sync_playwright
 
 def load_profile():

@@ -1,0 +1,7 @@
+.env
+profile.json
+connect_memory.json
+browser_profile/
+token.json
+credentials.json
+*.png
