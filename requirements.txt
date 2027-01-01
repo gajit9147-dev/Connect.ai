@@ -5,3 +5,4 @@ google-api-python-client
 google-auth-oauthlib
 ddgs
 pypdf
+google-genai
