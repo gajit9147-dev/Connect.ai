@@ -1,0 +1,13 @@
+<!doctype html><html><head><title>Connect Test Form</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:40px auto;padding:20px}label{display:block;margin:14px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px}button{margin-top:20px;padding:12px 24px;background:#111;color:#fff;border:0;border-radius:999px}</style></head>
+<body><h2>Hackathon Registration (Test)</h2><form id="f">
+<label>Full name</label><input name="name" placeholder="Your name">
+<label>Email</label><input name="email" type="email" placeholder="you@example.com">
+<label>College</label><input name="college" placeholder="College name">
+<label>Semester</label><select name="semester"><option value="">Select</option><option>2nd</option><option>4th</option><option>6th</option></select>
+<label>GitHub</label><input name="github" placeholder="github.com/username">
+<label>Why do you want to join?</label><textarea name="why"></textarea>
+<button type="submit">Submit</button></form>
+<p id="done"></p>
+<script>document.getElementById('f').onsubmit=e=>{e.preventDefault();document.getElementById('done').textContent='✅ Form submitted successfully!';}</script>
+</body></html>
