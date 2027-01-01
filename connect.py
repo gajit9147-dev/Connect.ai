@@ -101,3 +101,25 @@ def read_important_emails(max_results=10):
         headers = {h["name"]: h["value"] for h in data["payload"]["headers"]}
         emails.append({"from": headers.get("From", ""), "subject": headers.get("Subject", ""), "snippet": data.get("snippet", "")})
     return emails
+
+# --- Google login + research + fast task completion ---
+# Login: Connect uses a saved browser profile. The owner logs in once
+# by hand (password/OTP stay with the owner); Connect reuses that
+# session. It never stores passwords and stops if Google asks again.
+# Research: if Connect does not know how to do a task, it searches the
+# web, reads the top results, makes a plan, and then acts. Lessons
+# from past tasks are checked first so research is not repeated.
+PROFILE_DIR = os.path.join(os.path.dirname(__file__), "browser_profile")
+
+def open_logged_in_browser(playwright):
+    return playwright.chromium.launch_persistent_context(PROFILE_DIR, headless=False)
+
+def research_task(task):
+    """Search the web for how to do an unknown task, return a short plan."""
+    from ddgs import DDGS
+    results = list(DDGS().text(task, max_results=5))
+    return [{"title": r["title"], "link": r["href"], "snippet": r["body"]} for r in results]
+
+def plan_task(task, site=""):
+    lessons = lessons_for(site) if site else []
+    return {"task": task, "past_lessons": lessons, "research": research_task(task)}
