@@ -4,22 +4,37 @@ then waits for your approval before submit. You can fix anything
 in the browser yourself before pressing Enter.
 
 Usage:
-  set GEMINI_API_KEY first (free from https://aistudio.google.com/apikey)
+  copy .env.example to .env and add GEMINI_API_KEY
   python fill_form.py <form-link>
 """
-import json, os, sys
+
+import json
+import os
+import sys
+
 from dotenv import load_dotenv
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
+
 load_dotenv()
-from playwright.sync_api import sync_playwright
+
 
 def load_profile():
     path = "profile.json" if os.path.exists("profile.json") else "profile.example.json"
     with open(path) as f:
         return json.load(f)
 
+
 def ask_gemini(fields, profile):
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise SystemExit(
+            "GEMINI_API_KEY is missing. Copy .env.example to .env and add your "
+            "Gemini API key, or set it in your current PowerShell session."
+        )
+
     from google import genai
-    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+
+    client = genai.Client(api_key=api_key)
     prompt = f"""You fill web forms for this person:
 {json.dumps(profile, indent=2)}
 
@@ -30,9 +45,12 @@ Return ONLY a JSON list like [{{"selector": "...", "value": "..."}}].
 Use each field's selector exactly. Fill only fields you are sure about
 from the profile. Skip passwords, OTP, payment, and anything unknown.
 For dropdowns use one of the given options exactly."""
-    reply = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    reply = client.models.generate_content(
+        model="gemini-3.5-flash-lite", contents=prompt
+    )
     text = reply.text.strip().strip("`").removeprefix("json").strip()
     return json.loads(text)
+
 
 def main(url):
     profile = load_profile()
@@ -66,9 +84,11 @@ def main(url):
                 else:
                     el.fill(str(item["value"]))
                 print("Bhara:", item["value"][:60])
-            except Exception as e:
+            except PlaywrightError as e:
                 print("Nahi bhara:", item, e)
-        input("\nForm bhar diya. Galat ho to browser me theek karo. Submit ke liye Enter dabao, band karne ke liye Ctrl+C...")
+        input(
+            "\nForm bhar diya. Galat ho to browser me theek karo. Submit ke liye Enter dabao, band karne ke liye Ctrl+C..."
+        )
         btn = page.locator("button[type=submit], input[type=submit]").first
         if btn.count():
             btn.click()
@@ -78,6 +98,7 @@ def main(url):
             print("Submit button nahi mila, khud dabao.")
             input("Ho jaye to Enter dabao...")
         browser.close()
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:

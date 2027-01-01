@@ -10,6 +10,15 @@ you a screenshot, and submits only after you approve.
 - TinyASR (offline voice input, planned)
 - SQLite (task memory: what worked, what failed)
 
+## Setup
+Copy `.env.example` to `.env`, then replace its `GEMINI_API_KEY` placeholder
+with your key from https://aistudio.google.com/apikey. The `.env` file is
+git-ignored. On PowerShell, you can copy the template with:
+
+```powershell
+Copy-Item .env.example .env
+```
+
 ## Safety rules
 - Never submits, pays, or deletes without the owner's approval
 - Stops at login, CAPTCHA, and OTP steps for the owner
