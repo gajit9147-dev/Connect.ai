@@ -53,3 +53,21 @@ def save_result(site, success, note):
 
 def lessons_for(site):
     return [l for l in load_memory()["lessons"] if site in l]
+
+# --- Reminders from a timetable photo ---
+# Send Connect a timetable photo: Gemini reads it, Connect saves the
+# schedule, and reminders are sent before each class/task.
+# Reminder delivery: WhatsApp/email hook is added in the next version;
+# for now reminders are stored and printed by `python connect.py reminders`.
+def save_timetable(entries):
+    mem = load_memory()
+    mem["timetable"] = entries  # [{day, time, title}]
+    with open(MEMORY_FILE, "w") as f:
+        json.dump(mem, f, indent=2)
+
+def upcoming_reminders():
+    from datetime import datetime
+    now = datetime.now()
+    today = now.strftime("%A")
+    items = [e for e in load_memory().get("timetable", []) if e["day"] == today]
+    return sorted(items, key=lambda e: e["time"])
