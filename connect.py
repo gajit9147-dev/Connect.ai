@@ -71,3 +71,33 @@ def upcoming_reminders():
     today = now.strftime("%A")
     items = [e for e in load_memory().get("timetable", []) if e["day"] == today]
     return sorted(items, key=lambda e: e["time"])
+
+# --- Email reading ---
+# Connect can read the owner's Gmail (read-only) to spot important
+# mail: deadlines, interview invites, security alerts. It never sends
+# or deletes mail without approval.
+# Setup: Google Cloud project -> enable Gmail API -> OAuth consent ->
+# download credentials.json next to this file. First run opens a
+# browser for the owner to approve read-only access.
+GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
+
+def read_important_emails(max_results=10):
+    from google.oauth2.credentials import Credentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+    creds = None
+    if os.path.exists("token.json"):
+        creds = Credentials.from_authorized_user_file("token.json", GMAIL_SCOPES)
+    if not creds or not creds.valid:
+        flow = InstalledAppFlow.from_client_secrets_file("credentials.json", GMAIL_SCOPES)
+        creds = flow.run_local_server(port=0)
+        with open("token.json", "w") as f:
+            f.write(creds.to_json())
+    service = build("gmail", "v1", credentials=creds)
+    result = service.users().messages().list(userId="me", maxResults=max_results, q="is:unread").execute()
+    emails = []
+    for msg in result.get("messages", []):
+        data = service.users().messages().get(userId="me", id=msg["id"], format="metadata").execute()
+        headers = {h["name"]: h["value"] for h in data["payload"]["headers"]}
+        emails.append({"from": headers.get("From", ""), "subject": headers.get("Subject", ""), "snippet": data.get("snippet", "")})
+    return emails
