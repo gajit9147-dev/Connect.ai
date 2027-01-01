@@ -123,3 +123,29 @@ def research_task(task):
 def plan_task(task, site=""):
     lessons = lessons_for(site) if site else []
     return {"task": task, "past_lessons": lessons, "research": research_task(task)}
+
+# --- PDF and link input ---
+# Owner can give Connect a PDF (resume, timetable, notice) or a link.
+# PDF: text is extracted and saved to memory so Connect can use it
+# while filling forms or setting reminders.
+# Link: page text is read and summarised into memory.
+def read_pdf(path):
+    from pypdf import PdfReader
+    reader = PdfReader(path)
+    return "\n".join((page.extract_text() or "") for page in reader.pages)
+
+def save_document(name, text):
+    mem = load_memory()
+    mem.setdefault("documents", {})[name] = text[:20000]
+    with open(MEMORY_FILE, "w") as f:
+        json.dump(mem, f, indent=2)
+
+def read_link(url):
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page()
+        page.goto(url, wait_until="domcontentloaded")
+        text = page.inner_text("body")
+        browser.close()
+    return text
